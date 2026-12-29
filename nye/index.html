@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Year's Eve map</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="New Year's Eve crawl">
+<meta property="og:description" content="Five clubs, one ticket. Map, bars, times and weather.">
+<meta name="claude:search" content="An interactive 3D map for a New Year's Eve bar crawl in downtown Colorado Springs: five clubs, a Korean restaurant, a hotel and parking. Four tabs: map, bars, times and tips. Slide the clock to see what is open, the hourly forecast and which cutoffs are near, press play for a guided tour of what each bar is known for, tap a place for walking times in heels or flats, and open pop-up food menus to plan an order. A glittery purple cartoon city block with glowing clubs, plus satellite and tactical looks. Also a pub crawl planner.">
+<style>
+/* New Year's glamour: deep violet, glitter lettering, hot pink for cutoffs only. One palette in both themes, as asked. */
+:root{--bg:#1f0b3d;--deep:#13052a;--mid:#43197a;--ink:#faf0ff;--soft:#d3bdf0;--hot:#ff7fc4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:clamp(27px,4vw,38px)}h3{font-size:18px;margin:0}
+p{margin:0;max-width:66ch}a{color:var(--ink);text-underline-offset:3px}
+button{font:600 15px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--mid);border:0;border-radius:22px;min-height:44px;padding:8px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--nav:0px}[hidden]{display:none!important}
+#top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px max(5vw,16px)!important}#top h1{font-size:clamp(25px,4.4vw,38px)}#top p{margin-top:2px!important;font-size:15px}
+#tabs{position:relative;z-index:2;display:flex;gap:6px;flex:none}#tabs a{display:grid;place-items:center;min-height:44px;padding:4px 18px;border-radius:22px;font-weight:600;text-decoration:none;color:var(--ink)}#tabs a[aria-current]{background:linear-gradient(95deg,#ff4fb0,#a02bd6)}
+#v-map{display:flex;flex-direction:column;height:calc(100dvh - 78px);min-height:480px}#v-map #stage{flex:1;height:auto;min-height:0}
+#clock{padding:10px max(5vw,16px) 8px!important}#clock .in{grid-template-columns:auto auto minmax(0,1fr)!important;gap:0 16px!important}#now{min-width:0!important;font-size:29px!important}#temp{background:var(--mid);min-height:36px;padding:4px 14px}#t{height:40px!important}
+#place{margin:auto 0 0;width:100%;max-width:none;max-height:86dvh;border:0;padding:20px 18px 28px;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#place::backdrop{background:#13052ac0}#gone{position:sticky;top:0;display:block;margin:0 0 -44px auto;z-index:2}#info h2{padding-right:90px}#top .in{margin:0}
+#place .in{grid-template-columns:minmax(0,1fr)!important}@media(min-width:800px){#place{margin:0 0 0 auto;width:520px;height:100dvh;max-height:100dvh;border-radius:22px 0 0 22px}}
+#card button{grid-row:auto!important;grid-column:auto!important}#card{grid-template-columns:minmax(0,1fr)!important}#card div{display:flex;gap:8px;margin-top:8px}#card .x{position:absolute;right:6px;top:4px;width:44px;padding:0;background:none!important;color:var(--deep)!important;font-size:24px}#card b{padding-right:40px}#card .more{background:#e4d0fb!important;color:var(--deep)!important}
+#moods section+section{margin-top:26px}#moods h3{font:400 25px/1.15 Limelight,Georgia,serif;color:#ffd76a;margin:22px 0 12px}#moods .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#moods .g p{font-size:15px;font-weight:400;line-height:1.4}#moods{display:block!important}
+@media(max-width:700px){:root{--nav:64px}body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(64px + env(safe-area-inset-bottom,0px));padding:8px 10px env(safe-area-inset-bottom,0px);background:#13052a;border-top:1px solid #55308a;gap:4px}#tabs a{flex:1;padding:4px 6px;font-size:15px}#clock .in{grid-template-columns:auto auto 1fr!important}#say{grid-column:1/-1;grid-row:2;font-size:15px}#zoom{top:12px!important;display:flex!important;gap:5px}#zoom button{background:#43197ae0}#stage.touring #zoom{display:none!important}
+ #top{overflow:visible!important}#v-map{height:calc(100dvh - 72px - 64px - env(safe-area-inset-bottom,0px))}#moods .g{grid-template-columns:minmax(0,1fr)}#stage.touring{height:auto!important}#stage.touring~#clock{display:none}#play{bottom:150px!important}}
+#dock{position:absolute;left:max(5vw,16px);bottom:32px;z-index:3;display:grid;justify-items:start;gap:10px;width:min(330px,calc(100% - 32px));pointer-events:none}#dock>*{pointer-events:auto}#play,#card{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important}#card{width:100%!important}
+/* --g and --gd are glitter tiles painted by the first script */
+h1,h2,#card b,#deg,#now,#v-plan time,#sum,#dishes summary{background:var(--gd,none) 0 0/220px,linear-gradient(95deg,#6a1fc0,#a02bd6 45%,#7a22c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2,#deg,#v-plan time,#sum{background:var(--g,none) 0 0/220px,linear-gradient(95deg,#c27bff,#ff9be8 45%,#b98cff)}
+h1,h2,#deg,#v-plan time,#sum{-webkit-background-clip:text;background-clip:text}
+#v-plan .cut time{background:var(--g,none) 0 0/220px,linear-gradient(95deg,#ff7fc4,#ffb3dc);-webkit-background-clip:text;background-clip:text}
+h1{text-shadow:none;animation:glint 6s steps(12) infinite}
+@keyframes glint{to{background-position:220px 220px,0 0}}
+.tw{position:absolute;pointer-events:none;width:var(--s);height:var(--s);background:#fff;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:tw var(--d) ease-in-out var(--o) infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:rotate(45deg)}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Limelight&display=swap">
+<script>
+{ // paints two small glitter tiles, one for dark grounds and one for light
+ const tile=cs=>{const c=document.createElement('canvas');c.width=c.height=440;const g=c.getContext('2d');let n=7;const R=()=>(n=(n*16807)%2147483647)/2147483647;
+  for(let i=0;i<9500;i++){g.fillStyle=cs[R()*cs.length|0];g.globalAlpha=.25+R()*.75;const q=1+R()*3.2;g.save();g.translate(R()*440,R()*440);g.rotate(R()*3);g.fillRect(0,0,q,q);g.restore()}return c};
+ const put=(k,c)=>c.toBlob(b=>document.documentElement.style.setProperty(k,'url('+URL.createObjectURL(b)+')'));
+ put('--g',tile(['#fff','#f3d4ff','#d59bff','#b06bff','#ff9df0','#ffe9a8','#8f4df0']));put('--gd',tile(['#4a0f91','#6d22c4','#9a3be8','#c04be0','#e07bff','#5a14a8','#d9a63a']))}
+</script></head><body>
+
+<style>
+#top{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 20% 0,#5a1fa8,#2b0f56 55%,#1f0b3d);padding:22px max(5vw,16px) 14px}#top p{color:var(--soft);margin-top:6px}
+#stage{position:relative;height:min(64vh,600px);min-height:400px;background:var(--deep);overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#labels button{position:absolute;left:0;top:0;min-height:30px;padding:4px 10px;font-size:13px;border-radius:15px;background:#1a0838ee;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--c)}
+#labels button{z-index:1}#labels button.off{color:var(--soft);box-shadow:inset 0 0 0 1px #8b6fb8}#labels button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.tag{text-shadow:0 0 4px #000,0 0 2px #000;position:absolute;left:0;top:0;font-size:13px;color:var(--ink);font-weight:600;white-space:nowrap;pointer-events:none}
+#views{position:absolute;left:max(5vw,16px);top:12px;z-index:3}#zoom{position:absolute;right:max(5vw,16px);top:12px;z-index:3;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:20px}
+#card{position:absolute;left:max(5vw,16px);bottom:34px;z-index:3;width:min(340px,calc(100% - 32px));background:var(--ink);color:var(--deep);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+#card b{font:400 20px/1.15 Limelight,Georgia,serif}#card span{font-size:14px;line-height:1.35;grid-column:1}#card button{grid-column:2;grid-row:1/3;background:#a9187f;color:#fff}
+@media(max-width:600px){#views button{padding:8px 13px;font-size:14px}#views{gap:6px}#zoom{top:64px}}
+#hint{color:#fff!important}#stage:not(.party) .tw{display:none}#fix{position:absolute;right:max(5vw,16px);bottom:8px;font-size:13px;color:var(--ink);text-shadow:0 0 4px #000;font-variant-numeric:tabular-nums;pointer-events:none;z-index:2}
+#play{position:absolute;left:max(5vw,16px);top:64px;z-index:3;background:linear-gradient(95deg,#ff4fb0,#a02bd6);padding-left:38px}
+#play::before{content:"";position:absolute;left:17px;top:15px;border:7px solid transparent;border-left:12px solid #fff;border-right:0}
+#tour{position:absolute;left:max(5vw,16px);bottom:14px;z-index:4;width:min(430px,calc(100% - 32px));background:#1a0838f5;color:var(--ink);border-radius:20px;padding:14px 16px 12px;box-shadow:inset 0 0 0 2px var(--c),0 0 40px -6px var(--c)}
+#tour h3{font:400 27px/1.1 Limelight,Georgia,serif;color:var(--c)}#tour p{font-size:15px;line-height:1.4;margin-top:6px}#tour .sub{font-weight:600;margin-top:2px}#tour .st{font-size:15px}
+#tour nav{display:flex;gap:6px;margin-top:10px;align-items:center}#tour nav button{padding:8px 13px;font-size:14px}#tour nav button:last-child{margin-left:auto}
+#bars{display:flex;gap:5px;margin-bottom:10px}#bars i{flex:1;height:4px;border-radius:2px;background:#ffffff30;overflow:hidden}#bars i.done{background:var(--c)}#bars i.on::after{content:"";display:block;height:100%;background:var(--c);transform-origin:left;animation:fill var(--len) linear both}
+#tour.held #bars i.on::after{animation-play-state:paused}@keyframes fill{from{transform:scaleX(0)}}
+@media(max-width:600px){#play{top:auto;bottom:134px}#stage.touring{height:min(92vh,740px)}#stage.touring #views,#stage.touring #zoom{display:none}#tour p{font-size:14px;margin-top:5px}#tour h3{font-size:24px}#tour nav{gap:4px}#tour nav button{padding:8px 11px}}
+#stage.touring #card,#stage.touring #hint,#stage.touring #fix,#stage.touring #play,#stage.touring .tag{display:none}
+@media(prefers-reduced-motion:reduce){#bars i.on::after{animation:none!important}}
+#hint{text-shadow:0 0 4px #000;position:absolute;left:max(5vw,16px);bottom:8px;font-size:13px;color:var(--soft);pointer-events:none;z-index:2}
+#clock{background:var(--ink);color:var(--deep);padding:14px max(5vw,16px) 16px}
+#clock .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center}
+#now{font:400 34px/1 Limelight,Georgia,serif;min-width:5.2em}#say{font-weight:600}
+#t{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:#a9187f;cursor:pointer}
+#jumps{grid-column:1/-1}#jumps button{background:#e4d0fb;color:var(--deep)}#jumps button.cut{background:#a9187f;color:#fff}
+#wx{grid-column:1/-1;margin-top:10px;background:var(--mid);color:var(--ink);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:10px 24px;align-items:center}
+#wxnow{display:grid;grid-template-columns:52px auto minmax(0,1fr);gap:12px;align-items:center}#sky{width:52px;height:52px}#deg{font:400 36px/1 Limelight,Georgia,serif}#wxt{font-size:14px;line-height:1.35}
+#hours{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;height:112px;align-items:end}
+#hours button{height:100%;min-height:0;padding:0;border-radius:8px;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14px;font-weight:600}
+#hours i{display:block;width:100%;border-radius:5px;background:#9a6fe0}#hours small{font-size:13px;font-weight:400;color:var(--soft)}#hours [aria-pressed=true]{background:none;color:#fff}#hours [aria-pressed=true] i{background:var(--hot)}#hours [aria-pressed=true] small{color:var(--ink)}
+#wx>small{grid-column:1/-1;font-size:13px;color:var(--soft)}
+@media(max-width:700px){#wx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#clock .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header id="top"><div class="in"><h1>New Year's Eve crawl</h1><p>Thursday, December 31. Five clubs, one ticket.</p></div>
+<nav id="tabs" aria-label="Sections"><a href="#map">Map</a><a href="#bars">Bars</a><a href="#plan">Times</a><a href="#tips">Tips</a></nav></header>
+<main id="v-map">
+<section id="stage" aria-label="3D map">
+  <div class="row" id="views"><button id="v-block" aria-pressed="true">Clubs</button><button id="v-city" aria-pressed="false">Whole city</button></div>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="style" aria-label="Change the map look" style="font-size:13px">Look</button><button id="ztop" hidden></button></div>
+  <div id="labels"></div><div id="dock"><button id="play">Play the bar tour</button><div id="card" hidden></div></div><div id="tour" role="region" aria-label="Bar tour" hidden></div><div id="hint">Tap a bar for details. Drag to turn.</div><div id="fix" aria-hidden="true"></div>
+</section>
+<section id="clock"><div class="in">
+  <output id="now" for="t">9:00 PM</output><button id="temp" aria-label="Show the forecast"></button><div id="say" aria-live="polite"></div>
+  <input id="t" type="range" min="1020" max="1575" step="15" value="1260" aria-label="Time of night">
+  
+  
+</div></section></main>
+
+<style>
+#place .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}
+#pick{grid-column:1/-1}#pick button{box-shadow:inset 0 0 0 2px var(--c)}
+#info p{margin-top:10px}#info .when{font-size:20px;font-weight:600;color:var(--ink)}#info .flag{color:#ffb0da}
+.legs{display:grid;gap:0;margin-top:12px}.legs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid #55308a}
+.legs b{white-space:nowrap}.legs small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+@media(max-width:760px){#place .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="place" aria-label="Details"><button id="gone">Close</button><div class="in">
+  <div id="info" aria-live="polite"></div>
+  <div><h3 id="wh">Walking from here</h3><div class="row" style="margin-top:10px"><button id="heels" aria-pressed="true">In heels</button><button id="flats" aria-pressed="false">In flats</button></div><div class="legs" id="legs"></div>
+  <p style="font-size:14px;color:var(--soft);margin-top:10px">Approximate, measured on the aerial image and rounded up: about 2 mph in heels, 3 mph in flats. Crossing Tejon is timed by way of the Kiowa Street corner. No allowance for ice, crowds or door lines.</p></div>
+</div></dialog>
+
+<style>
+#v-plan{background:var(--deep)}#v-plan ol{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
+#v-plan li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 18px;padding:12px 0;border-top:1px solid #40206e;align-items:baseline}
+#v-plan time{font:400 22px/1.1 Limelight,Georgia,serif}#v-plan li.cut time,#v-plan li.cut em{color:var(--hot)}#v-plan em{font-style:normal;font-weight:600;font-size:14px;color:var(--soft)}
+#v-plan li span b{display:block}
+@media(max-width:600px){#v-plan li{grid-template-columns:86px minmax(0,1fr)}#v-plan time{font-size:19px}#v-plan em{grid-column:2}}
+</style>
+<style>
+.st{position:relative;display:inline-block;color:#6b4b99;letter-spacing:1px;white-space:nowrap}.st i{position:absolute;left:0;top:0;overflow:hidden;color:#ffd76a;font-style:normal}
+#v-bars{background:linear-gradient(120deg,#5a1fa8,#8a1f9c);}#v-bars .st{color:#ffffff40}
+#moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+#moods button{background:#1f0b3d;color:var(--ink);border-radius:18px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 0 2px var(--c)}
+#when{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 36px;margin-top:20px}#when h3{font:400 24px/1.15 Limelight,Georgia,serif;color:#ffd76a;padding-bottom:10px;border-bottom:2px solid #ffffff40}
+#when div{padding-top:12px}#when button{background:#1f0b3d;color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}#when p{font-size:15px;margin-top:6px}@media(max-width:760px){#when{grid-template-columns:minmax(0,1fr)}}
+#moods strong{font:400 21px/1.15 Limelight,Georgia,serif;color:var(--c)}#moods small{font-size:14px;font-weight:400;color:var(--soft)}#moods em{font-style:normal;font-size:14px;margin-top:auto}
+@media(max-width:900px){#moods{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){#moods{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" id="v-bars" hidden><div class="in"><h2>Which bar, and when</h2><p style="margin-top:8px">Suggestions, not rankings. Tap a bar for reviews, hours and walking times.</p><div id="moods"></div><p style="font-size:14px;margin-top:18px">Google ratings as of December 28, 2026.</p></div></main>
+<main class="band" id="v-plan" hidden><div class="in"><h2>Times to know</h2>
+<p style="margin-top:10px">No set route. Wander between the bars as the mood takes you, and just keep an eye on these.</p>
+<ol id="steps"></ol></div></main>
+
+<style>
+#menu{margin:auto 0 0;width:100%;max-width:none;height:88dvh;max-height:88dvh;border:0;padding:0;border-radius:22px 22px 0 0;background:var(--ink);color:var(--deep);overflow:hidden}
+#menu::backdrop{background:#13052ac0}#menu[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+@media(min-width:800px){#menu{margin:0 0 0 auto;width:540px;height:100dvh;max-height:100dvh;border-radius:22px 0 0 22px}}
+#menu header{padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid #d2b8f0}
+#menu label{font-size:14px;grid-column:1/-1;margin-bottom:-6px}
+#menu select{font:400 21px/1.2 Limelight,Georgia,serif;color:var(--deep);background:#e4d0fb;border:0;border-radius:14px;min-height:48px;padding:6px 12px;width:100%}
+#menu button{background:#e4d0fb;color:var(--deep)}#body{overflow-y:auto;padding:4px 18px 24px;overscroll-behavior:contain}
+#menu .note{font-size:14px;margin:12px 0}#dishes details{border-top:1px solid #c4a4ea}#dishes summary{font:400 20px/1.2 Limelight,Georgia,serif;padding:14px 0;cursor:pointer}
+#dishes summary::marker{color:#7a22c9}#top .in{position:relative;z-index:1}
+.d{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;align-items:center;padding:7px 0;border-top:1px solid #e3d3f5}
+.d small{display:block;font-size:14px;line-height:1.35}.d>b{white-space:nowrap}
+#menu .add{width:44px;padding:0;font-size:18px}#menu .add.on{background:#a9187f;color:#fff}
+#bill{background:var(--mid);color:var(--ink);padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+#bill b{font-size:20px}#bill span{flex:1 1 160px;font-size:14px;max-height:64px;overflow-y:auto}
+</style>
+<dialog id="menu" aria-label="Menu"><header><label for="venue">Menu for</label><select id="venue"></select><button id="shut">Close</button></header>
+  <div id="body"><p class="note" id="mnote"></p><div id="dishes"></div></div>
+  <div id="bill"><b id="sum">$0.00</b><span id="list"></span><button id="clear">Clear</button></div></dialog>
+
+<style>#v-tips ul{margin:18px 0 0;padding-left:20px;columns:2;column-gap:48px}#v-tips li{margin-bottom:10px;break-inside:avoid}#v-tips .src{font-size:14px;color:var(--soft);margin-top:18px;max-width:none}@media(max-width:760px){#v-tips ul{columns:1}}</style>
+<main class="band" id="v-tips" hidden><div class="in"><h2>Weather</h2><div id="wx"><div id="wxnow"><svg id="sky" viewBox="0 0 64 64" aria-hidden="true"></svg><b id="deg"></b><span id="wxt"></span></div><div id="hours" role="group" aria-label="Hourly forecast"></div><small id="wxs"></small></div><h2 style="margin-top:40px">Before heading out</h2><ul>
+<li>Photo ID for everyone. The night is 21 and over, and refunds are not offered.</li>
+<li>Each person needs a ticket. Save it as a screenshot and check the name on it.</li>
+<li>Flat shoes for the car, and another look at the forecast on the day. Cowboys and Blondie's each have three levels, and neither site mentions an elevator.</li>
+<li>Call San Chang House on (719) 598-1707 about holiday hours before driving over.</li>
+<li>Dress for The Mansion, the one club with a dress note. Coat check is not mentioned by any of the five, so a phone call is worth it: (719) 430-4953.</li>
+<li>Book the ride back early. Everyone leaves at 2 AM.</li>
+</ul><p class="src">Checked December 28, 2026. Sources: <a href="https://www.eventbrite.com/e/ring-in-2027-at-the-largest-new-years-eve-celebration-in-colorado-springs-tickets-2006134185352">event listing</a>, <a href="https://csnightclubs.com/private-events/">Colorado Springs Nightclubs</a>, <a href="https://www.blondiescs.com/">Blondie's</a>, <a href="https://gasolinealleycs.com/menu/">Gasoline Alley menu</a>, <a href="https://order.online/store/gasoline-alley-colorado-springs-25138688">Gasoline Alley online ordering</a>, <a href="https://sagemenu.com/colorado-springs/san-chang-house-colorado-springs/">San Chang House menu listing</a>, <a href="https://www.doordash.com/en/store/san-chang-house-colorado-springs-189960/">San Chang House on DoorDash</a>, Google Maps for pins and usual hours. Map built from <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS aerial imagery and terrain</a>, which was taken in summer, and FEMA building outlines. Forecast from the <a href="https://forecast.weather.gov/MapClick.php?lat=38.8349&lon=-104.8234">National Weather Service</a>. Drawn as a cartoon, with heights raised a little and club boundaries placed by address and map pin.</p></div></main>
+
+<script src="map-data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// n = feet north of The Mansion's door along Tejon, from map pins. side: w, e, g(arage)
+const P={
+ cowboys:{name:'Cowboys',c:'#f0a35e',addr:'25 N Tejon St',side:'e',n:59,open:[1140,1560],when:'Doors at 7 PM. Party runs to 2 AM.',txt:'East side of the street, across from the other four. Three levels, line dancing, a mechanical bull. One of two clubs with a balloon drop.',tel:'(719) 596-1212'},
+ gas:{name:'Gasoline Alley',c:'#ff7a5c',addr:'28 N Tejon St',side:'w',n:106,open:[660,1560],when:'Usually open 11 AM to 2 AM. Party runs 7 PM to 2 AM.',txt:'Rock and roll bar with a grill and a rooftop, next door to Blondie\'s. The only one of the five with a food menu online. 21 and over after 7 PM.',tel:'(719) 636-2244'},
+ blondies:{name:'Blondie\'s',c:'#ffd9e0',addr:'24 N Tejon St',side:'w',n:60,open:[1140,1560],when:'Party runs 7 PM to 2 AM. Its own opening time is not listed.',txt:'Live DJ and rooftop. The event page says two levels, the club\'s own site says three.',flag:'It is usually closed on Thursdays, so call if arriving before 9 PM.',tel:'(719) 430-4951'},
+ red:{name:'Red Martini',c:'#ff5d73',addr:'22 N Tejon St',side:'w',n:37,open:[1140,1560],when:'Party runs 7 PM to 2 AM. Usual Thursday close is midnight.',txt:'The quiet one: a small lounge for whiskey, martinis and a seat.',flag:'The organizer lists 22 N Tejon. Google says 26. Either way it is beside Blondie\'s.',tel:'(719) 227-1001'},
+ mansion:{name:'The Mansion',c:'#e9c46a',addr:'20 N Tejon St',side:'w',n:0,open:[1260,1560],when:'Opens at 9 PM. Closes at 2 AM.',txt:'Glitter and Gold theme, dress to impress, two levels. The other balloon drop.',flag:'Opens two hours after the party starts, so do not begin here.',tel:'(719) 430-4953'},
+ garage:{name:'Kiowa garage',c:'#d9b7c2',addr:'127 E Kiowa St',side:'g',n:0,open:[0,9999],when:'City garage, listed as open 24 hours.',txt:'The nearest city garage, about a block east. A drop-off on Tejon saves this walk altogether.',tel:'(719) 385-5681'},
+ food:{name:'San Chang House',c:'#ff9f6b',addr:'3659 Austin Bluffs Pkwy #45',city:[3.49,-3.83],open:[630,1200],when:'Usual Thursday hours: 10:30 AM to 8 PM.',txt:'Korean supper, on the way from the hotel to downtown. Supper is pencilled in for 5:30 PM, not yet reserved.',flag:'Holiday hours are not confirmed, so call first.',tel:'(719) 598-1707'},
+ hotel:{name:'Hotel Polaris',c:'#f3e3c0',addr:'8989 N Gate Blvd',city:[-.81,-13.07],open:[0,9999],when:'About 13 miles north of the clubs, in a straight line.',txt:'The starting point used on this map, at the north end of the city.',tel:'(719) 886-1100'}};
+const RV={"cowboys": {"theme": "Country and honky-tonk", "tag": "Boots, line dancing, bull", "stars": "3.5", "n": 508, "id": "ChIJaWUVtCJFE4cRoJoFsAcPGY0", "sum": "Reviewers like the energy, the dancing and the staff. Complaints are about repeated songs and long lines on college night."}, "gas": {"theme": "Rock and roll", "tag": "Burgers, guitars, rooftop", "stars": "3.7", "n": 434, "id": "ChIJ90VvyiJFE4cRrzCIi7Ts2-8", "sum": "Casual and friendly. Opinions split on the food: some praise the sliders and fries, others found it overcooked."}, "blondies": {"theme": "DJ dance club", "tag": "Neon, dancing, rooftop", "stars": "3.4", "n": 448, "id": "ChIJ57qyziJFE4cR15F6R1jbR1g", "sum": "Bartenders and the rooftop earn praise. Some reviewers were unhappy with how staff treated them."}, "red": {"theme": "Cocktail lounge", "tag": "Martinis, whiskey, a seat", "stars": "4.2", "n": 40, "id": "ChIJof7vyyJFE4cRJaqSQFy0q78", "sum": "The best rated of the five. Reviewers love the martinis and the calm. One found the shelves dusty."}, "mansion": {"theme": "Glitter and Gold", "tag": "Dress to impress, big dance floor", "stars": "3.0", "n": 474, "id": "ChIJb4ErzyJFE4cRz01MfA33IPI", "sum": "Fans like the crowd and the drinks. The repeated complaint is door security and dress code, so skip athletic wear and bandannas."}};
+const gurl=k=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(P[k].name+' '+P[k].addr+' Colorado Springs')+'&query_place_id='+RV[k].id;
+const star=n=>`<span class="st" role="img" aria-label="${n} out of 5 stars"><i style="width:${n/5*100}%">★★★★★</i>★★★★★</span>`;
+const clubs=['cowboys','gas','blondies','red','mansion'];
+let view='block',sel='cowboys',t=1260,heels=true,tab='food',picks={};
+const fmt=m=>{const h=Math.floor(m/60)%24,q=m%60;return (h%12||12)+':'+String(q).padStart(2,'0')+(h<12?' AM':' PM')};
+const isOpen=k=>!P[k]||t>=P[k].open[0]&&t<P[k].open[1];
+
+const CORNER=172,ROAD=80,EAST=322;
+function feet(a,b){a=P[a];b=P[b];if(a.side===b.side)return Math.abs(a.n-b.n);
+ const s=[a.side,b.side].join('');const up=x=>CORNER-x.n;
+ if(s.includes('g')){const o=a.side==='g'?b:a;return EAST+up(o)+(o.side==='w'?ROAD:0)}
+ return up(a)+up(b)+ROAD}
+const mins=f=>{const m=f/(heels?176:264);return m<1?'under 1 min':'about '+Math.ceil(m)+' min'};
+function miles(a,b){const A=P[a].city||[0,0],B=P[b].city||[0,0];return Math.hypot(A[0]-B[0],A[1]-B[1])}
+const DRIVE={'hotel-food':'20 to 25 min','downtown-food':'15 to 20 min','downtown-hotel':'20 to 25 min'};
+
+function info(){const p=P[sel],q=encodeURIComponent(p.name+' '+p.addr+' Colorado Springs');
+ $('info').innerHTML=`<h2>${p.name}</h2><p class="when">${p.when}</p><p>${p.txt}</p>${p.flag?`<p class="flag">${p.flag}</p>`:''}${RV[sel]?`<p>${star(RV[sel].stars)} <b>${RV[sel].stars}</b> on Google. ${RV[sel].sum} <a href="${gurl(sel)}">Read the reviews</a>${sel==='gas'?', or the <a href="https://gazette.com/2026/07/29/gasoline-alley-is-more-than-a-rock-and-roll-bar-2-minute-review/">Gazette review</a>':''}.</p>`:''}<p>${p.addr}. ${p.tel}.</p><p><a href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions in Google Maps</a></p>${M[sel]?`<p><button data-menu="${sel}">Open ${sel==='food'||sel==='gas'?'the menu':'what is known about drinks'}</button></p>`:''}`;
+ $('card').innerHTML=`<button class="x" data-x="1" aria-label="Close this card">×</button><b>${p.name}</b><span>${RV[sel]?RV[sel].theme+'. ':''}${p.when}</span><div><button class="more" data-more="1">Details</button>${M[sel]?`<button data-menu="${sel}">${sel==='food'||sel==='gas'?'Menu':'Drinks'}</button>`:''}</div>`;
+ let r='';
+ if(p.city){$('wh').textContent='Getting there from here';
+  const o=sel==='food'?'hotel':'food';
+  r=`<div><span>${P[o].name}</span><b>${DRIVE['hotel-food']}</b><small>${miles('hotel','food').toFixed(0)} miles in a straight line. Drive time is a rough guess, check it live.</small></div><div><span>The five clubs</span><b>${DRIVE['downtown-'+sel]}</b><small>${miles(sel,'red').toFixed(0)} miles in a straight line. Driving only.</small></div>`;
+ }else{$('wh').textContent='Walking from '+p.name;
+  r=[...clubs,'garage'].filter(k=>k!==sel).map(k=>[k,feet(sel,k)]).sort((a,b)=>a[1]-b[1]).map(([k,f])=>`<div><span>${P[k].name}</span><b>${mins(f)}</b><small>About ${Math.max(30,Math.round(f/10)*10)} feet. ${P[k].side===p.side?'Same side of the street, no crossing.':k==='garage'||sel==='garage'?'Along Kiowa, then down Tejon'+((P[k].side==='w'||p.side==='w')?', with one crossing.':'.'):'Across Tejon, using the corner.'}</small></div>`).join('')}
+ $('legs').innerHTML=r;$('heels').parentNode.style.display=p.city?'none':'';
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',(shown||tour>=0)&&b.dataset.k===sel))}
+
+const say=()=>t<1050?'Heading to supper.':t<1140?'Supper at San Chang House.':t<1185?'Party doors are open. Finish up and drive downtown.':t<1260?'Party is on. The Mansion opens at 9:00 PM.':t<1320?`${1320-t} minutes left to check in. Any of the five clubs will do.`:t<1425?'Keep hopping. After 10 PM a full club may hold you at the door.':t<1455?'Champagne toast. Balloon drops at The Mansion and Cowboys.':t<1560?`${1560-t} minutes until the clubs close.`:'Clubs are closed. Time for the ride back.';
+
+const S=[[1050,'Supper at San Chang House','Pencilled in, not reserved. It usually closes at 8 PM.','Supper'],[1140,'Party doors open','Cowboys is confirmed for 7 PM. Call ahead for the smaller bars.','Doors'],[1260,'The Mansion opens','Two hours after the party starts.','Doors'],[1320,'Be checked in at any one of the five','The listing guarantees entry with an online ticket until 10 PM and names no particular club. One ticket covers all five. It does not say what happens if one is full later, so ask when scanned.','Cutoff',1],[1440,'Champagne toast and balloon drops','The balloons fall at The Mansion and at Cowboys.','Midnight'],[1560,'All five close','Book the ride back early.','Closing',1]];
+const WHEN=[['Early, for a cozy cocktail',[['red','Quiet enough to talk, with martinis and somewhere to sit. It usually closes at midnight on Thursdays, one more reason to go early.'],['gas','For something casual. Burgers and fries are easiest to get before the crowd builds.']]],
+['At midnight',[['mansion','Balloon drop, big dance floor, everyone in glitter and gold. Arrive by about 11:30.'],['cowboys','The other balloon drop, with more boots and less dress code. A good choice if the Mansion line is long.']]],
+['After midnight',[['blondies','DJs and dancing to close out the night, with rooftop fire pits if they are lit.'],['gas','For winding down with a drink. Food this late is not confirmed, so ask about the kitchen earlier.']]]];
+const openPlace=()=>{if(!$('place').open){$('place').showModal();$('place').scrollTop=0}};
+$('moods').innerHTML=WHEN.map(([h,l])=>`<section><h3>${h}</h3><div class="g">${l.map(([k,x])=>`<button data-go="${k}" style="--c:${P[k].c}"><strong>${P[k].name}</strong><em>${RV[k].theme}. ${star(RV[k].stars)} ${RV[k].stars}</em><p>${x}</p></button>`).join('')}</div></section>`).join('');
+$('moods').onclick=e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);openPlace()}};
+$('gone').onclick=()=>$('place').close();$('place').addEventListener('click',e=>{if(e.target===$('place'))$('place').close()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-more]'))openPlace();if(e.target.closest('[data-x]')){show(false);$('play').focus({preventScroll:true})}});
+// four views, one at a time
+const VIEWS=['map','bars','plan','tips'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'map';if(v!=='map'&&tour>=0)endTour();VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);draw()}
+document.querySelector('#tabs').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(location.hash!==a.hash)location.hash=a.hash;else scrollTo(0,0)}};
+$('temp').onclick=()=>{location.hash='#tips'};addEventListener('hashchange',route);
+$('steps').innerHTML=S.map(s=>`<li class="${s[4]?'cut':''}"><time>${fmt(s[0])}</time><span><b>${s[1]}</b>${s[2]}</span><em>${s[3]}</em></li>`).join('');
+
+// Menus. Third value 1 = older listing price, may now be higher.
+const M={food:{name:'San Chang House',note:'Prices are from recent online listings. A star marks an older listing price, and the newer ones ran $2 to $3 higher, so expect more. Confirm in the restaurant.',s:{
+ 'To share':[['Gun Mandu','Fried dumplings',13],['Mul Mandu','Steamed dumplings',13],['Dduk Bok Ki','Rice cakes in hot, spicy sauce',13],['Kim Bap','Korean rice rolls',13]],
+ 'Meat':[['Kal Bi','Barbecued beef ribs',35],['Beef Bul Go Ki','Marinated sliced beef',25],['Pork Bul Go Ki','Sliced pork, spicy marinade',25],['Bul Go Ki Jung Shik','Beef bulgogi with extra sides',30],['Dak Gu-i','Barbecued chicken, spicy',25],['Chicken Teriyaki','Barbecued chicken, mild',25],['Fried Chicken','With house teriyaki sauce',25]],
+ 'Rice and noodles':[['Jap Chae','Glass noodles, beef, vegetables',20.5],['Bi Bim Bap','Rice, vegetables, beef, fried egg',17.99,1],['Haemul Bi Bim Bap','The seafood version',20.99,1],['Combination Fried Rice','Beef, pork, chicken, shrimp',19.99,1],['Wu Dong','Hot noodle soup',14.99,1],['Ya Chae Tofu Bokum','Tofu and vegetables, oyster sauce',21.99,1]],
+ 'Hot and spicy soup':[['Soon Doobu','Soft tofu',20],['Kimchi Chi Gae','Kimchi and tofu',22],['Yuk Gae Jang','Shredded beef, green onion, egg',20],['Gop Chang Jungol','Beef intestine, tripe, tofu',25],['Doen Jang Chi Gae','Tofu and soybean paste',18.99,1],['Gae Chi Gae','Crab and tofu',20.99,1],['Saeng Sun Chi Gae','Halibut and tofu',20.99,1]],
+ 'Mild soup':[['Kal Bi Tang','Beef rib',22],['Gom Tang','Beef bone',18.99,1],['Dduk Mandu Gook','Rice cake and dumpling',18.99,1],['Mandu Gook','Dumpling',18.99,1],['Dduk Gook','Sliced rice cake',17.99,1]],
+ 'Seafood':[['O-Jing Uh Bokum','Squid and vegetables, spicy',26],['Salmon Gu-i','Barbecued, teriyaki sauce',25.99,1],['Jo Ki Gu-i','Whole fried yellow fish',30.99,1]],
+ 'Drinks':[['Soft drink','Coca-Cola products. No alcohol appears on the listings found.',3,1]]}},
+gas:{name:'Gasoline Alley',note:'Online ordering prices. The bar\'s own menu, dated January 2024, runs about $1 lower on most items. A star marks a price from that menu. Online ordering stops at 10:40 PM, and the kitchen\'s New Year\'s Eve hours are not posted.',s:{
+ 'Burgers and sandwiches, with fries':[['Classic Rock','American cheeseburger, rock sauce',13],['Heavy Metal','Classic Rock with two patties',16],['Southern Rock','Bacon, barbecue sauce, cheddar',15],['The Hendrix','Mushrooms and Swiss',14],['The Groupie','Teriyaki, pineapple, cheddar',14],['Red Hot Chili','Jalapeños and pepper jack',14],['Red White Bleu','Buffalo sauce, American, bleu cheese',14],['Bark at the Moon','Burger with bacon and Philly meat',19],['Patty Benatar','Patty melt, horseradish mayo',15],['The Rebel','Philly with onions and peppers',14],['Green Day','Veggie patty',13],['Tender Basket','Chicken tenders, ranch',12]],
+ 'Wraps and salads':[['Chicken Bacon Wrap','Tenders, bacon, ranch, jack',16],['Buffalo Chicken Wrap','Tenders, buffalo sauce, bleu cheese',13],['Grilled Chicken Salad','Onion, tomato, cheese',11],['Karaoke Chicken Salad','Teriyaki chicken, grilled pineapple',11]],
+ 'Small plates':[['Ultimate Fries','Beer cheese, Philly meat, bacon',13],['Sliders and Fries','Two small burgers',10],['Wingers','Seven wings, choice of sauce',9],['Tenders','With ranch',9],['War Pig','Bratwurst and sauerkraut',6],['Hot Dog','Toasted bun',5]],
+ 'Sides':[['Onion Rings','Creamy dip',11],['Bacon Cheese Tots','',9,1],['Buffalo or Garlic Fries','',8],['Sweet Potato Fries','',8],['French Fries','',6]],
+ 'Drinks':[['Red Bull','The only priced drink online',4],['Pepsi, Dr Pepper, iced tea','Listed without prices',null],['Full bar','Listed without prices',null]]}},
+...Object.fromEntries(Object.entries({
+ red:[['Martinis','Reviewers name lemon drop, grapefruit, chocolate and creamsicle'],['Purple Lady','A reviewer\'s favorite cocktail'],['Whiskey and bourbon','The house describes a wide choice']],
+ blondies:[['Drink specials','Promised for the party, not detailed']],
+ mansion:[['Four bars','Tables with bottle service by reservation, prices on request']],
+ cowboys:[['Bar','No drink details posted for the night']]}).map(([k,l])=>[k,{name:P[k].name,note:'This club does not publish a drinks menu with prices. This is what is known. For prices, call '+P[k].tel+'.',s:{'Drinks':[...l,['Champagne toast','At midnight, part of the party']]}}]))};
+const usd=v=>'$'+v.toFixed(2);
+function menu(){const m=M[tab];$('venue').innerHTML=Object.keys(M).map(k=>`<option value="${k}"${k===tab?' selected':''}>${M[k].name}</option>`).join('');
+ $('mnote').textContent=m.note;
+ $('dishes').innerHTML=Object.entries(m.s).map(([h,l],i)=>`<details${i<1?' open':''}><summary>${h}</summary>${l.map(([n,d,p,o])=>{const id=tab+'|'+n,q=picks[id]?.q||0;return `<div class="d"><span><b>${n}</b>${d?`<small>${d}</small>`:''}</span><b>${p==null?'':usd(p)+(o?'*':'')}</b>${p==null?'<i></i>':`<button class="add ${q?'on':''}" data-add="${id}" data-p="${p}" aria-label="Add ${n}${q?', '+q+' chosen':''}">${q||'+'}</button>`}</div>`}).join('')}</details>`).join('');$('body').scrollTop=0;bill()}
+function bill(){const l=Object.entries(picks).filter(([,v])=>v.q);$('sum').textContent=usd(l.reduce((a,[,v])=>a+v.q*v.p,0));
+ $('list').textContent=l.length?l.map(([k,v])=>v.q+' × '+k.split('|')[1]).join(', ')+'. Before tax and tip.':'Tap + to plan an order. It stays on this screen and is not sent anywhere.';$('clear').style.display=l.length?'':'none';$('bill').style.display=l.length||'food gas'.includes(tab)?'':'none'}
+function openMenu(k){tab=k;menu();if(!$('menu').open)$('menu').showModal()}
+$('venue').onchange=e=>{tab=e.target.value;menu()};$('shut').onclick=()=>$('menu').close();
+$('menu').addEventListener('click',e=>{if(e.target===$('menu')){$('menu').close();return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){const k=b.dataset.add;picks[k]=picks[k]||{q:0,p:+b.dataset.p};picks[k].q++;b.textContent=picks[k].q;b.classList.add('on');bill()}
+ else if(b.id==='clear'){picks={};menu()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(b)openMenu(b.dataset.menu)});
+
+
+// ---------- weather ---------- National Weather Service hourly forecast for the club block
+let WX={live:false,at:"2026-12-29T18:30:56+00:00",h:[[17,50,0,"10","Mostly Sunny"],[18,47,0,"10","Partly Cloudy"],[19,44,0,"10","Partly Cloudy"],[20,41,0,"10","Partly Cloudy"],[21,40,0,"10","Mostly Clear"],[22,38,0,"5","Mostly Clear"],[23,37,0,"5","Mostly Clear"],[24,36,0,"5","Mostly Clear"],[25,35,0,"5","Mostly Clear"],[26,35,0,"5","Mostly Clear"]]}; // hour, degrees F, percent chance, wind mph, sky
+const chill=(T,v)=>T<=50&&v>=3?Math.round(35.74+.6215*T-35.75*v**.16+.4275*T*v**.16):T;
+function wx(){const now=WX.h.reduce((a,b)=>b[0]*60<=t?b:a),v=parseInt(now[3].split(' ').pop())||0,T=WX.h.map(a=>a[1]),lo=Math.min(...T),hi=Math.max(...T),f=chill(now[1],v),rain=/rain|snow|sleet|shower|drizzle|wintry/i.test(now[4]),cl=/cloud|overcast/i.test(now[4])||rain,clear=!/^(mostly cloudy|cloudy|overcast)/i.test(now[4])&&!rain;
+ $('deg').textContent=now[1]+'°F';$('temp').textContent=now[1]+'°F';$('wxt').textContent=`${now[4]}. Feels like ${f}°. Wind ${now[3].replace(' to ',' to ')} mph. ${now[2]}% chance of rain or snow.`;
+ $('sky').innerHTML=(clear?'<path d="M42 8a17 17 0 1 0 14 26A15 15 0 0 1 42 8z" fill="#ffe2a0"/>':'')+(cl?'<path d="M16 52a10 10 0 0 1 1-20 14 14 0 0 1 26-3 11 11 0 0 1 3 23z" fill="#dfe9ec"/>':'')+(rain?'<path d="M20 55l-3 7M31 55l-3 7M42 55l-3 7" stroke="#8fd0ea" stroke-width="3"/>':'');
+ $('hours').innerHTML=WX.h.map(a=>`<button data-h="${a[0]}" aria-pressed="${a===now}" aria-label="${fmt(a[0]*60)}, ${a[1]} degrees, ${a[2]} percent">${a[1]}°<i style="height:${22+(a[1]-lo)/(hi-lo||1)*42}px"></i><small>${(a[0]%12||12)+(a[0]%24<12?'a':'p')}</small></button>`).join('');
+ $('wxs').textContent='National Weather Service forecast for downtown, issued '+new Date(WX.at).toLocaleString('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(WX.live?'. Refreshed when this page opened.':'. Saved copy, check again on the day.')}
+$('hours').onclick=e=>{const b=e.target.closest('[data-h]');if(b)setT(Math.min(1575,+b.dataset.h*60))};
+
+// Fetches the newest forecast when the page opens; the saved copy stays if that fails.
+fetch('https://api.weather.gov/gridpoints/PUB/90,91/forecast/hourly').then(r=>r.ok?r.json():Promise.reject()).then(j=>{const h=j.properties.periods.filter(p=>p.startTime>='2026-12-31T17'&&p.startTime<'2027-01-01T03').map(p=>[+p.startTime.slice(11,13)+(p.startTime.startsWith('2027')?24:0),Math.round(+p.temperature),+(p.probabilityOfPrecipitation?.value||0),String(p.windSpeed).replace(' mph','').replace(/[^0-9 to]/g,''),String(p.shortForecast).replace(/[<>&]/g,'')]);if(h.length===10){WX={live:true,at:j.properties.updateTime,h};wx()}}).catch(()=>{});
+
+// ---------- bar tour ---------- the Play button starts it
+const KNOWN={
+ cowboys:'The cowboy bar. Country music and line dancing on three floors, with a mechanical bull for the brave and pool tables for the sensible.',
+ gas:'The rock bar. Loud guitars, cold drinks, a rooftop, and the only one of the five with a food menu online.',
+ blondies:'The dance club. DJs and neon on several floors, then up to a rooftop with fire pits.',
+ red:'The martini bar. Small and calm, with whiskey and bourbon too. The place to sit down in heels.',
+ mansion:'The dressy one. A big dance floor, four bars and a balcony, dressed in glitter and gold for the night.'};
+const LEN=11000;let tour=-1,held=false,timer=0,left=LEN,since=0,cam3={focus(){},home(){}};
+function tick(ms){clearTimeout(timer);left=ms;since=performance.now();if(!held)timer=setTimeout(()=>tour<4?step(tour+1):endTour(),ms)}
+function step(n){tour=(n+5)%5;const k=clubs[tour],p=P[k],v=RV[k];sel=k;info();$('stage').classList.add('touring');
+ const e=$('tour');e.hidden=false;e.style.setProperty('--c',p.c);e.style.setProperty('--len',LEN+'ms');e.classList.toggle('held',held);
+ e.innerHTML=`<div id="bars">${clubs.map((_,i)=>`<i class="${i<tour?'done':i===tour?'on':''}"></i>`).join('')}</div><div aria-live="polite"><h3>${p.name}</h3><p class="sub">${v.theme}. ${star(v.stars)} ${v.stars} on Google</p><p>${KNOWN[k]}</p><p>${v.sum} <a href="${gurl(k)}">Reviews</a></p><p>${p.when}</p></div><nav><button id="t-prev" aria-label="Previous bar">Back</button><button id="t-hold">${held?'Play':'Pause'}</button><button id="t-next" aria-label="Next bar">Next</button><button data-menu="${k}">${k==='gas'?'Menu':'Drinks'}</button><button id="t-end" aria-label="Close the tour">Close</button></nav>`;
+ cam3.focus(k);tick(LEN)}
+function hold(h){if(tour<0||h===held)return;held=h;$('tour').classList.toggle('held',h);if($('t-hold'))$('t-hold').textContent=h?'Play':'Pause';if(h){clearTimeout(timer);left=Math.max(800,left-(performance.now()-since))}else tick(left)}
+function startTour(){if(view!=='block')setView('block');held=false;step(0);$('t-hold').focus({preventScroll:true})}
+function endTour(){clearTimeout(timer);const f=$('tour').contains(document.activeElement);tour=-1;show(false);held=false;$('tour').hidden=true;$('stage').classList.remove('touring');cam3.home();draw();if(f)$('play').focus({preventScroll:true})}
+$('play').onclick=()=>startTour();
+$('tour').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const i=b.id;
+ if(i==='t-prev'||i==='t-next'){step(tour+(i==='t-next'?1:-1));$(i).focus({preventScroll:true})}
+ else if(i==='t-hold')hold(!held);else if(i==='t-end')endTour();else hold(true)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hold(true)});
+
+// ---------- 3D ----------
+let draw=()=>{},setView=()=>{};
+let shown=false;
+function show(v){shown=v;$('card').hidden=!v;document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',v&&b.dataset.k===sel));draw()}
+function go(k){if(tour>=0)endTour();sel=k;shown=true;$('card').hidden=false;const v=P[k].city?'city':'block';if(v!==view)setView(v);info();draw()}
+function setT(v){t=v;$('t').value=v;$('now').textContent=fmt(t);$('say').textContent=say();wx();draw()}
+$('t').oninput=e=>setT(+e.target.value);
+for(const h of ['heels','flats'])$(h).onclick=()=>{heels=h==='heels';$('heels').setAttribute('aria-pressed',heels);$('flats').setAttribute('aria-pressed',!heels);info()};
+
+const LL={cowboys:[38.83486,-104.82317],gas:[38.83503,-104.82381],blondies:[38.83491,-104.82367],red:[38.83485,-104.82367],mansion:[38.83474,-104.82365],garage:[38.83484,-104.8222],food:[38.89026,-104.75877],hotel:[39.02388,-104.83864]};
+function scene3d(){
+ const stage=$('stage'),labels=$('labels'),D=window.MAP;let look=0,tac=false;const NAMES=['Glitter','Satellite','Tactical'],roofs=[],glow=[],blocks=[];
+ const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);
+ const cam=new THREE.PerspectiveCamera(38,1,.5,500),ray=new THREE.Raycaster();
+ const std=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+ const mesh=(g,m,x,y,z,p)=>{const a=new THREE.Mesh(g,m);a.position.set(x,y,z);p.add(a);return a};
+ const box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,p);
+ const W={block:new THREE.Scene(),city:new THREE.Scene()},lit={},tags=[],anchors={block:{},city:{}},drops=[],suns=[],edges=[],plain=[],rings={};
+ for(const s of Object.values(W)){const h=new THREE.HemisphereLight('#fff4e2','#5a6a80',.8),d=new THREE.DirectionalLight('#ffe2b8',.55);d.position.set(14,26,18);s.add(h,d);suns.push([h,d])}
+ // each aerial becomes two textures: cartoon colour, and a dark tactical grade with a survey grid
+ const swaps=[];
+ function aerial(src,mats,step){const im=new Image();im.onload=()=>{const mk=(im2)=>{const x=new THREE.Texture(im2);x.anisotropy=4;x.needsUpdate=true;return x};
+   const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+   for(let i=0;i<a.length;i+=4){const v=(a[i]*.35+a[i+1]*.5+a[i+2]*.15)/255,u=v*v*.75+.06;a[i]=u*120;a[i+1]=u*172;a[i+2]=u*188}g.putImageData(d,0,0);
+   g.strokeStyle='#9fd0dc2e';g.lineWidth=1.5;g.beginPath();for(let x=0;x<c.width;x+=step){g.moveTo(x,0);g.lineTo(x,c.height)}for(let y=0;y<c.height;y+=step){g.moveTo(0,y);g.lineTo(c.width,y)}g.stroke();
+   let pt=null;if(step===80){const e=document.createElement('canvas');e.width=im.width;e.height=im.height;const q=e.getContext('2d');q.drawImage(im,0,0);const z=q.getImageData(0,0,e.width,e.height),b=z.data;for(let i=0;i<b.length;i+=4){const v=Math.min(1,(b[i]*.4+b[i+1]*.4+b[i+2]*.2)/190),u=v*v*(3-2*v),k=Math.max(0,u-.72)*3;b[i]=48+u*150+k*50;b[i+1]=16+u*72+k*110;b[i+2]=104+u*130-k*20}q.putImageData(z,0,0);glitter(q,e.width,e.height,2600,1.5);pt=mk(e)}
+   swaps.push([mats,mk(im),mk(c),pt]);restyle()};im.src=src}
+ // painted party streets, traced from the aerial
+ function glitter(g,w,h,n,q){let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647,c=['#fff','#ffd9ff','#d9a8ff','#ffe39a','#ff9be8'];for(let i=0;i<n;i++){g.globalAlpha=.25+R()*.7;g.fillStyle=c[R()*5|0];const x=R()*w,y=R()*h,z=(.4+R())*q;g.beginPath();g.moveTo(x,y-z*1.7);g.lineTo(x+z*.5,y);g.lineTo(x,y+z*1.7);g.lineTo(x-z*.5,y);g.fill()}g.globalAlpha=1}
+ function streets(){const c=document.createElement('canvas');c.width=1600;c.height=1400;const g=c.getContext('2d');g.fillStyle='#2a1058';g.fillRect(0,0,1600,1400);
+  const sx=y=>(715-y)*.033,sy=x=>(x-725)*.012,pt=(x,y)=>[x+sx(y),y+sy(x)],quad=(a,b,d,e,f)=>{g.fillStyle=f;g.beginPath();for(const [i,p] of [[a,b],[d,b],[d,e],[a,e]].entries())g[i?'lineTo':'moveTo'](...pt(...p));g.closePath();g.fill()};
+  for(const [a,d] of [[-60,0],[128,668],[778,1312],[1476,1700]])for(const [b,e] of [[-60,464],[560,1104],[1256,1460]]){quad(a,b,d,e,'#8c63cf');quad(a+16,b+16,d-16,e-16,'#4d2492')}
+  g.strokeStyle='#ffd76a';g.lineWidth=3;g.setLineDash([20,16]);const ln=(a,b,d,e)=>{g.beginPath();g.moveTo(...pt(a,b));g.lineTo(...pt(d,e));g.stroke()};
+  for(const x of [723])for(const [b,e] of [[-20,455],[575,1090],[1270,1420]])ln(x,b,x,e);for(const [a,d] of [[140,655],[795,1300]]){ln(a,512,d,512);ln(a,1180,d,1180)}
+  for(let i=0;i<7;i++){quad(679+i*13,562,686+i*13,588,'#f3e2ff');quad(679+i*13,436,686+i*13,460,'#f3e2ff');quad(646,474+i*11,668,480+i*11,'#f3e2ff');quad(780,474+i*11,802,480+i*11,'#f3e2ff')}
+  glitter(g,1600,1400,5200,2.1);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+ const party=streets(),sky=(()=>{const c=document.createElement('canvas');c.width=16;c.height=256;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#1a0740');q.addColorStop(.6,'#5b1fa0');q.addColorStop(1,'#2a1058');g.fillStyle=q;g.fillRect(0,0,16,256);return new THREE.CanvasTexture(c)})();
+ const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#ffffffcc');q.addColorStop(.35,'#ffffff44');q.addColorStop(1,'#ffffff00');g.fillStyle=q;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+ // windows for walls
+ const wc=document.createElement('canvas');wc.width=wc.height=64;{const g=wc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#55606c';g.fillRect(14,14,36,34);g.fillStyle='#8b98a6';g.fillRect(17,17,14,28);g.fillRect(34,17,13,28)}
+ const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(.55,.55);
+ const ec=document.createElement('canvas');ec.width=ec.height=128;{const g=ec.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,128);[[0,0,'#ffd98a'],[64,0,'#5a3b8a'],[0,64,'#ffb0f0'],[64,64,'#ffe6b0']].forEach(([x,y,c])=>{g.fillStyle=c;g.fillRect(x+14,y+14,36,34)})}const et=new THREE.CanvasTexture(ec);et.wrapS=et.wrapT=THREE.RepeatWrapping;
+ const U=2.38,X=x=>(x-725)/10,Z=y=>(y-715)/10; // ten aerial pixels per unit
+ const ground=std('#fff');
+ function bldg(h,ring,holes,wall,p,k){const S=ring.map(([x,y])=>new THREE.Vector2(X(x),-Z(y))),sh=new THREE.Shape(S);for(const q of holes||[])sh.holes.push(new THREE.Path(q.map(([x,y])=>new THREE.Vector2(X(x),-Z(y)))));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:h/U*1.25,bevelEnabled:false});g.rotateX(-Math.PI/2);
+  const u=g.attributes.uv,q=g.attributes.position,c=g.groups.find(a=>a.materialIndex===0);for(let i=c.start;i<c.start+c.count;i++)u.setXY(i,(q.getX(i)*10+725)/1600,1-(q.getZ(i)*10+715)/1400);
+  {const N=g.attributes.normal;for(const c of g.groups)if(c.materialIndex===1)for(let i=c.start;i<c.start+c.count;i++)u.setXY(i,Math.abs(N.getX(i))>Math.abs(N.getZ(i))?q.getZ(i):q.getX(i),q.getY(i))}const top=std('#fff');top.userData.p=k&&k!=='garage'?new THREE.Color(P[k].c).lerp(new THREE.Color('#6a2cc0'),.55):new THREE.Color(['#9a6be0','#7d4fd0','#b58af0','#8a5cd6','#a878e6'][roofs.length%5]);roofs.push(top);const m=new THREE.Mesh(g,[top,wall]);if(k)m.userData.k=k;p.add(m);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),new THREE.LineBasicMaterial({color:'#1d2429'}));e.userData.skip=1;p.add(e);edges.push([e.material,k]);return m}
+ {const s=W.block;
+  const pl=mesh(new THREE.PlaneGeometry(160,140),ground,X(800),0,Z(700),s);pl.rotation.x=-Math.PI/2;
+  const walls=['#d8a27f','#c98b72','#e3c9a2','#b9a79a','#cfb5a4'].map(c=>std(c,{map:wt,emissive:'#fff',emissiveMap:et,emissiveIntensity:0}));blocks.push(...walls);plain.push(...walls);
+  D.b.forEach((b,i)=>bldg(b[0],b[1],b.slice(2),walls[i%5],s));
+  const lots={mansion:[8,[[412,763],[659,769],[657,839],[410,835]]],red:[6.6,[[411,738],[660,741],[659,768],[411,763]]],blondies:[7.5,[[466,706],[661,709],[660,740],[465,738]]],gas:[7,[[546,646],[663,648],[661,679],[546,677]]],cowboys:[14,[[786,689],[1031,693],[1030,759],[783,752]]],garage:[18,[[1072,600],[1307,611],[1296,866],[1062,857]],[[1150,686],[1217,689],[1213,779],[1147,777]]]};
+  for(const k in lots){const [h,ring,...hol]=lots[k],m=std(P[k].c,{map:wt,emissive:P[k].c,emissiveIntensity:.35});lit[k]=[m];bldg(h,ring,hol,m,s,k);
+   const cx=ring.reduce((a,p)=>a+p[0],0)/4,cy=ring.reduce((a,p)=>a+p[1],0)/4,H=h/U*1.25,x=k==='cowboys'?X(840):k==='garage'?X(1110):X(615),z=Z(cy);
+   anchors.block[k]=new THREE.Vector3(x,H+(k==='garage'?1.2:3.6),z);
+   if(k!=='garage'){const e=k==='cowboys',f=e?X(783):X(661),sg=std(P[k].c,{emissive:P[k].c,emissiveIntensity:1});lit[k].push(sg);const w=(ring[2][1]-ring[1][1])/10*.8;box(.5,.35,w,sg,f+(e?-.3:.3),H*.42,z,s);box(.15,.9,w*.3,sg,f+(e?-.08:.08),0,z,s)}
+   const rg=mesh(new THREE.RingGeometry(3.6,3.95,4,1,Math.PI/4),new THREE.MeshBasicMaterial({color:'#ff8061',side:THREE.DoubleSide,depthTest:false,transparent:true}),x,H+.15,z,s);rg.rotation.x=-Math.PI/2;rg.renderOrder=5;rings[k]=rg;
+   const G=new THREE.Group();G.position.set(x,H,z);G.userData.k=k;s.add(G);
+   if(k!=='garage'){const a=new THREE.Sprite(new THREE.SpriteMaterial({map:halo,color:P[k].c,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,opacity:.5,transparent:true}));a.scale.set(12,10,1);a.position.set(k==='cowboys'?X(790):X(655),H*.6,z);s.add(a);glow.push([a,k]);
+    const cg=new THREE.CylinderGeometry(1.7,.12,26,20,1,true);cg.translate(0,13,0);const bm=mesh(cg,new THREE.MeshBasicMaterial({color:P[k].c,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),x-2.6,H,z,s);bm.rotation.set(({mansion:.3,red:-.1,blondies:.12,gas:-.3,cowboys:.1})[k],0,({mansion:.25,red:.12,blondies:-.08,gas:-.15,cowboys:-.3})[k]);glow.push([bm,k])}
+   if(k==='mansion'){box(.12,.6,.12,std('#e9c46a'),0,0,0,G);mesh(new THREE.IcosahedronGeometry(1.1,1),new THREE.MeshPhongMaterial({color:'#f3cf6c',flatShading:true,shininess:90}),0,1.6,0,G)}
+   if(k==='red'){const gl=std('#ffe3e6',{side:THREE.DoubleSide});mesh(new THREE.CylinderGeometry(.55,.55,.1,20),gl,0,.05,0,G);mesh(new THREE.CylinderGeometry(.08,.08,1.2),gl,0,.65,0,G);mesh(new THREE.ConeGeometry(1.1,1.1,24,1,true),gl,0,1.7,0,G).rotation.x=Math.PI;mesh(new THREE.ConeGeometry(.9,.85,24),std('#ff3b57'),0,1.75,0,G).rotation.x=Math.PI}
+   if(k==='blondies')for(const [a,b] of [[-2.2,-.4],[0,.5],[2,-.3]]){mesh(new THREE.ConeGeometry(1,.55,8),std(a?'#ffd9e0':'#ff8fa5'),a,1.7,b,G);mesh(new THREE.CylinderGeometry(.05,.05,1.5),std('#fff'),a,.75,b,G)}
+   if(k==='gas'){box(1,2,.8,std('#ff5a36'),0,0,0,G);box(.08,.55,.55,std('#fff'),.52,1.15,0,G);mesh(new THREE.CylinderGeometry(.55,.55,.3,20),std('#fff'),0,2.5,0,G).rotation.z=Math.PI/2}
+   if(k==='cowboys'){const h2=std('#b87333'),b=mesh(new THREE.CylinderGeometry(2,2,.18,28),h2,0,.3,0,G);b.scale.z=.7;const c=mesh(new THREE.CylinderGeometry(.75,1.05,1.4,20),h2,0,1.05,0,G);c.scale.z=.75;mesh(new THREE.CylinderGeometry(1.07,1.09,.28,20),std('#3b2415'),0,.55,0,G).scale.z=.76}
+   if(k==='mansion'||k==='cowboys')for(let i=0;i<18;i++){const a=i*2.4,r=1+i%4*.8,q=mesh(new THREE.SphereGeometry(.34,12,10),std(['#e9c46a','#ff7a5c','#ffffff'][i%3],{emissive:'#554433'}),x+Math.cos(a)*r,H+3+i%5*.8,z+Math.sin(a)*r,s);q.scale.y=1.2;drops.push(q)}}
+  const leaf=[std('#5f8f4e'),std('#78a55c')],trunk=std('#6b4a35');plain.push(...leaf);
+  D.t.forEach(([x,y,r],i)=>{const q=r/10;mesh(new THREE.CylinderGeometry(.14,.18,1.6,6),trunk,X(x),.8,Z(y),s);const l=mesh(new THREE.IcosahedronGeometry(q,1),leaf[i%2],X(x),1.4+q*.7,Z(y),s);l.scale.y=.9});
+  const pts=[[1182,582],[770,574],[772,720],[768,574],[668,574],[670,800]],dot=new THREE.CylinderGeometry(.24,.24,.12,10),dm=new THREE.MeshBasicMaterial({color:'#ff5a36'});
+  for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[c,d]=pts[i+1],n=Math.round(Math.hypot(c-a,d-b)/12);for(let j=0;j<=n;j++)mesh(dot,dm,X(a+(c-a)*j/n),.12,Z(b+(d-b)*j/n),s)}
+  tags.push(['block','Tejon St',new THREE.Vector3(X(712),.1,Z(930))],['block','Kiowa St',new THREE.Vector3(X(960),.1,Z(515))],['block','Pikes Peak Ave',new THREE.Vector3(X(560),.1,Z(1150))]);
+  aerial(D.block,[...roofs,ground],100);
+ }
+ {const s=W.city,q=Uint8Array.from(atob(D.dem),c=>c.charCodeAt(0)),dem=new Uint16Array(q.buffer),gw=100,gh=128,cx=l=>(l+104.96)/.26*40-20,cz=l=>(39.06-l)/.26*51.4-25.7;
+  const hy=(x,z)=>{const i=Math.max(0,Math.min(gw-1,Math.round((x+20)/40*(gw-1)))),j=Math.max(0,Math.min(gh-1,Math.round((z+25.7)/51.4*(gh-1))));return (dem[j*gw+i]-1780)/562*1.9};
+  const g=new THREE.PlaneGeometry(40,51.4,gw-1,gh-1);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,(dem[i]-1780)/562*1.9);g.computeVertexNormals();
+  const land=std('#fff');s.add(new THREE.Mesh(g,land));aerial(D.city,[land],80);
+  const at=k=>{const x=cx(LL[k][1]),z=cz(LL[k][0]);return new THREE.Vector3(x,hy(x,z),z)};
+  const pin=(k,G)=>{const v=at(k);G.position.copy(v);G.userData.k=k;s.add(G);anchors.city[k]=v.clone().add(new THREE.Vector3(0,4.4,0));const r=mesh(new THREE.RingGeometry(1.9,2.15,4,1,Math.PI/4),new THREE.MeshBasicMaterial({color:'#ff8061',side:THREE.DoubleSide,depthTest:false,transparent:true}),v.x,v.y+.1,v.z,s);r.rotation.x=-Math.PI/2;r.renderOrder=5;rings['c'+k]=r;return v};
+  const h=new THREE.Group(),cream=std('#f6e7c6'),win=std('#ffd27a',{emissive:'#ffb84a',emissiveIntensity:.7});box(3.4,1.9,1.2,cream,0,0,0,h);box(1.1,2.7,1.5,std('#d8bf95'),0,0,0,h);for(let y=0;y<3;y++)for(let x=-1.4;x<=1.4;x+=.4)box(.22,.3,.06,win,x,.25+y*.55,Math.abs(x)<.5?.76:.61,h);mesh(new THREE.OctahedronGeometry(.4),win,0,3.3,0,h).scale.y=1.6;const H=pin('hotel',h);
+  const f=new THREE.Group(),fm=std(P.food.c,{emissive:P.food.c,emissiveIntensity:.8});lit.food=[fm];box(2.2,1,1.5,std('#c9674a'),0,0,0,f);box(1.9,.25,.08,fm,0,.65,.77,f);mesh(new THREE.SphereGeometry(.85,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2),std('#fff',{side:THREE.DoubleSide}),0,1.95,0,f);mesh(new THREE.CylinderGeometry(.8,.8,.08,24),std('#ff5a36'),0,1.88,0,f);mesh(new THREE.SphereGeometry(.28,16,8),std('#fff3d0'),.25,1.95,.15,f).scale.y=.35;for(const z of [-.15,.1]){const c=mesh(new THREE.CylinderGeometry(.04,.04,2.2),std('#7b4a2a'),-.6,2.3,z,f);c.rotation.z=1}const F=pin('food',f);
+  const d=new THREE.Group();clubs.forEach((c,i)=>{const m=std(P[c].c,{emissive:P[c].c,emissiveIntensity:.8});(lit[c]=lit[c]||[]).push(m);const e=i===0;box(.8,1.2+i%3*.5,.55,m,e?.8:-.7,0,e?0:1.2-(5-i)*.62+.6,d)});const C=pin('cowboys',d);
+  const dg=new THREE.SphereGeometry(.17,8,6),dm=new THREE.MeshBasicMaterial({color:'#ff5a36'}),line=(a,b)=>{const n=Math.round(a.distanceTo(b)/.75);for(let i=2;i<n-1;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;mesh(dg,dm,x,hy(x,z)+.25,z,s)}const x=(a.x+b.x)/2,z=(a.z+b.z)/2;return new THREE.Vector3(x,hy(x,z)+.4,z)};
+  tags.push(['city',miles('hotel','food').toFixed(0)+' mi',line(H,F)],['city',miles('food','red').toFixed(0)+' mi',line(F,C)],['city',miles('hotel','red').toFixed(0)+' mi',line(C,H)],['city','Front Range',new THREE.Vector3(-13,hy(-13,-2)+.5,-2)]);
+ }
+// fireworks over the block at midnight
+ const fw=[];for(const [x,y,z,c,r] of [[-1,11,-9,'#ffd76a',4.5],[4,8,3,'#ff8fe0',4],[13,13,-9,'#ffe9ff',5],[-9,14,-12,'#c79bff',4]]){const v=[];for(let i=0;i<150;i++){const a=i*2.399,q=1-2*(i+.5)/150,e=Math.sqrt(1-q*q),l=r*(.55+.45*((i*7)%3)/2);v.push(x+Math.cos(a)*e*l,y+q*l,z+Math.sin(a)*e*l)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:c,size:1.1,depthTest:false,map:halo,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));p.userData.skip=1;W.block.add(p);fw.push(p)}
+ function restyle(){tac=look===2;const pa=look===0;
+  for(const [ms,a,b,c] of swaps)for(const m of ms){m.map=tac?b:pa?(c||(m===ground?party:null)):a;m.color.set('#fff');if(pa&&m.userData.p)m.color.copy(m.userData.p);m.needsUpdate=true}
+  if(!swaps.length){ground.map=party;for(const m of roofs)m.color.copy(m.userData.p)}
+  for(const [h,d] of suns){h.intensity=tac?1:pa?.8:.62;d.intensity=tac?.15:pa?.42:.38;h.color.set(tac?'#d5eef5':pa?'#f0dcff':'#fff4e2');d.color.set(pa?'#ffc9f2':'#ffe2b8')}
+  for(const s of Object.values(W)){s.background=pa?sky:new THREE.Color(tac?'#080c0e':'#8fb9cf');s.fog=pa&&s===W.block?new THREE.Fog('#3a1575',120,280):null}
+  for(const m of plain){m.userData.c=m.userData.c||m.color.getStyle();const w=blocks.indexOf(m);m.color.set(tac?'#26343b':pa?(w<0?'#d77bf0':['#6a3cc0','#5a2fae','#7748cc','#6334b8','#7f52d2'][w]):m.userData.c)}
+  for(const m of blocks)m.emissiveIntensity=pa?.85:0;
+  for(const [m,k] of edges)m.color.set(tac?(k?P[k].c:'#5f8591'):pa?(k?'#fff0c8':'#c9a2ff'):'#1d2429');
+  $('style').setAttribute('aria-label','Map look: '+NAMES[look]+'. Change it');$('fix').hidden=!tac;stage.classList.toggle('party',pa);draw()}
+ $('style').onclick=()=>{look=(look+1)%3;restyle()};
+ const L={};for(const v of ['block','city'])for(const k in anchors[v]){const b=document.createElement('button');b.style.setProperty('--c',P[k]?.c||'#fff');b.textContent=v==='city'&&k==='cowboys'?'Five clubs':P[k].name;b.tabIndex=-1;b.onclick=()=>pickIt(k);if(P[k]&&(v==='block'||k!=='cowboys'))b.dataset.k=k;labels.append(b);L[v+k]=[v,b,anchors[v][k],k]}
+ const T=tags.map(([v,x,p])=>{const e=document.createElement('span');e.className='tag';e.textContent=x;labels.prepend(e);return[v,e,p]});
+ const pickIt=k=>{if(tour>=0){if(clubs.includes(k)){step(clubs.indexOf(k));return}endTour()}if(view==='city'&&k==='cowboys')setView('block');sel=k;show(true);info();draw()};
+ const C={block:{a:.42,e:.95,z:1,t:new THREE.Vector3(6,0,2),r:41},city:{a:.3,e:.8,z:1,t:new THREE.Vector3(1,0,2),r:25}},home={block:.42,city:.3};
+ let w=1,h=1,q=0;const V=new THREE.Vector3();
+ function render(){q=0;const c=C[view],asp=w/h;if(w<2)return;if(view==='block'&&!c.f){c.f=1;if(asp<1){c.t.set(-1,0,6);c.r=40;c.a=home.block=.4}}
+  const half=Math.tan(cam.fov*Math.PI/360),dist=c.r/half/Math.min(1,asp*1.25)*.8*c.z;
+  cam.aspect=asp;cam.position.set(c.t.x+Math.sin(c.a)*Math.cos(c.e)*dist,c.t.y+Math.sin(c.e)*dist,c.t.z+Math.cos(c.a)*Math.cos(c.e)*dist);cam.lookAt(c.t);if(shift>0&&view==='block')cam.setViewOffset(w,h,w<700?0:-w*.14*shift,h*(w<700?.2:.04)*shift,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  for(const k in lit)for(const m of lit[k]){const o=tour<0?isOpen(k):k===sel;m.emissiveIntensity=o?tour>=0?.8:(tac?.7:look===0?.6:.4):0;m.color.set(o?P[k].c:tac?'#2c3a41':look===0?'#51308a':'#8d959a')}
+  drops.forEach(d=>d.visible=t>=1425&&t<1455);fw.forEach(d=>d.visible=look===0&&t>=1440&&t<1470);glow.forEach(([o,k])=>o.visible=look===0&&(tour<0?isOpen(k):k===sel));
+  for(const k in rings)rings[k].visible=(shown||tour>=0)&&(k===sel||k==='c'+sel);
+  R.render(W[view],cam);$('fix').textContent=LL[sel][0].toFixed(5)+'° N, '+(-LL[sel][1]).toFixed(5)+'° W';
+  const used=[],place=(e,p,isTag)=>{V.copy(p).project(cam);let x=(V.x+1)/2*w,y=(1-V.y)/2*h;const ew=e.offsetWidth,eh=e.offsetHeight,out=x<-20||x>w+20;x=isTag?x-ew/2:Math.max(6,Math.min(w-ew-6,x-ew/2));y-=eh/2;
+   if(!isTag){for(let n=0;n<12;n++){const c2=used.find(u=>x<u[0]+u[2]+3&&x+ew+3>u[0]&&y<u[1]+u[3]+3&&y+eh+3>u[1]);if(!c2)break;y=c2[1]-eh-4}y=Math.max(tour>=0&&w<600?8:60,y);used.push([x,y,ew,eh])}
+   e.style.transform=`translate(${x}px,${y}px)`;e.style.visibility=!(isTag&&(x<4||x+ew>w-4))&&!(out&&!isTag&&C[view].z<.8)&&y>0&&y<h-10?'':'hidden'};
+  const all=Object.values(L);all.forEach(l=>l[1].style.display=l[0]===view&&(tour<0||l[3]===sel)?'':'none');T.forEach(l=>l[1].style.display=l[0]===view?'':'none');
+  all.filter(l=>l[0]===view).sort((a,b)=>V.copy(a[2]).project(cam).y-V.copy(b[2]).project(cam).y).forEach(l=>{l[1].classList.toggle('off',!isOpen(l[3]));place(l[1],l[2])});
+  T.filter(l=>l[0]===view).forEach(l=>place(l[1],l[2],1))}
+ draw=()=>{if(!q)q=requestAnimationFrame(render)};
+ const calm=matchMedia('(prefers-reduced-motion:reduce)');let glide=0,saved=null,shift=0;
+ function to(g){cancelAnimationFrame(glide);const c=C.block,f={x:c.t.x,y:c.t.y,z:c.t.z,a:c.a,e:c.e,s:c.z,r:c.r,h:shift},t0=performance.now(),D=calm.matches?1:1500;
+  const go=n=>{const u=Math.min(1,(n-t0)/D),k=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,m=q=>f[q]+(g[q]-f[q])*k;c.t.set(m('x'),m('y'),m('z'));c.a=m('a');c.e=m('e');c.z=m('s');c.r=m('r');shift=m('h');draw();if(u<1)glide=requestAnimationFrame(go)};glide=requestAnimationFrame(go)}
+ cam3={focus(k){const c=C.block;if(!saved)saved={x:c.t.x,y:c.t.y,z:c.t.z,a:c.a,e:c.e,s:c.z,r:c.r,h:0};const v=anchors.block[k],w2=k==='cowboys';to({x:v.x+(w2?-3:3),y:1,z:v.z,a:w2?-.75:.85,e:.62,s:w<600?.82:.6,r:27,h:1});},
+  home(){if(saved){to(saved);saved=null}}};
+ setView=v=>{if(tour>=0&&v!=='block')endTour();view=v;$('v-block').setAttribute('aria-pressed',v==='block');$('v-city').setAttribute('aria-pressed',v==='city');draw()};
+ const size=new ResizeObserver(()=>{w=stage.clientWidth;h=stage.clientHeight;R.setSize(w,h,false);draw()});size.observe(stage);
+ $('v-block').onclick=()=>{setView('block');show(false)};$('v-city').onclick=()=>{setView('city');show(false)};
+ const zoom=f=>{const c=C[view];c.z=Math.max(.35,Math.min(1.7,c.z*f));draw()};$('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);
+ $('ztop').onclick=()=>{const c=C[view],up=c.e>1.3;c.e=up?.95:1.5;c.a=up?home[view]:0;draw()};
+ const el=R.domElement;let d0=null;
+ el.onpointerdown=e=>{d0=[e.clientX,e.clientY,e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
+ el.onpointermove=e=>{if(!d0)return;if(tour>=0)hold(true);const c=C[view];c.a-=(e.clientX-d0[2])*.007;if(e.pointerType==='mouse')c.e=Math.max(.3,Math.min(1.5,c.e+(e.clientY-d0[3])*.005));d0[2]=e.clientX;d0[3]=e.clientY;draw()};
+ el.onpointercancel=()=>d0=null;
+ el.onpointerup=e=>{if(d0&&Math.hypot(e.clientX-d0[0],e.clientY-d0[1])<7){const b=el.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/w*2-1,1-(e.clientY-b.top)/h*2),cam);const hit=ray.intersectObjects(W[view].children,true).filter(i=>i.object.isMesh&&i.object.visible&&i.object.material.blending!==THREE.AdditiveBlending).find(i=>{let o=i.object;while(o&&!o.userData.k)o=o.parent;i.k=o?.userData.k;return i.k});if(hit)pickIt(hit.k)}d0=null};
+ restyle();document.fonts?.ready.then(()=>draw());
+}
+
+for(const [el,n] of [[$('top'),16],[$('stage'),14]])for(let i=0;i<n;i++){const e=document.createElement('i');e.className='tw';e.setAttribute('aria-hidden','true');e.style.cssText=`left:${(i*61.8+7)%100}%;top:${(i*37.7+5)%92}%;--s:${8+i*5%13}px;--d:${2.4+i%5*.7}s;--o:-${i*.6}s`;el.append(e)}
+function start(d={}){if(d.t){t=d.t;sel=d.sel;tab=d.tab;picks=d.picks||{}}
+ try{scene3d()}catch(e){$('hint').textContent='3D is not available in this browser. Everything below still works.'}
+ if(P[sel].city)setView('city');info();setT(t);route()}
+window.claude?.hot?.snapshot(()=>({t,sel,tab,picks}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
